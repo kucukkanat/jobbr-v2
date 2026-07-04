@@ -34,7 +34,7 @@ function PopupInner() {
   const [fillable, setFillable] = useState<number | null>(null);
   const [pending, setPending] = useState<PendingCapture | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [parseMode, setParseMode] = useState<JobParseMode>('programmatic');
+  const [parseMode, setParseMode] = useState<JobParseMode>('ai');
   const [resumeReady, setResumeReady] = useState(false);
   const parseTabsRef = useRef<HTMLDivElement>(null);
 

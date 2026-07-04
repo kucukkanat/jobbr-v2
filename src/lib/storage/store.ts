@@ -49,7 +49,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   costWarnings: true,
   floatingPillEnabled: true,
   floatingPillPosition: { x: 24, y: 96 },
-  jobParseMode: 'programmatic',
+  jobParseMode: 'ai',
 };
 
 export const DEFAULT_ONBOARDING: OnboardingState = {
