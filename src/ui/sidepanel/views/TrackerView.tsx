@@ -422,18 +422,15 @@ function AppCard({
 
 function List({ apps, fit, onOpen }: { apps: Application[]; fit: ReadonlyMap<ID, number>; onOpen: (id: ID) => void }) {
   return (
-    <div class="card" style={{ padding: 0, overflow: 'hidden' }} data-testid="tracker-list">
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
+    <div class="card" style={{ padding: 0, overflowX: 'auto' }} data-testid="tracker-list">
+      <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
         <thead data-testid="tracker-list-head">
           <tr style={{ textAlign: 'left', color: 'var(--text-muted)' }}>
             <th style={th}>Role</th>
-            <th style={th}>Company</th>
             <th style={th}>Stage</th>
             <th style={th}>Fit</th>
-            <th style={th}>Due</th>
             <th style={th}>Ad</th>
-            <th style={th}>Added</th>
-            <th style={th}>Updated</th>
+            <th style={th}>Dates</th>
           </tr>
         </thead>
         <tbody data-testid="tracker-list-body">
@@ -453,12 +450,12 @@ function List({ apps, fit, onOpen }: { apps: Application[]; fit: ReadonlyMap<ID,
                 data-testid={`tracker-list-row-${rid}`}
               >
                 <td style={td} data-testid={`tracker-list-row-${rid}-role-cell`}>
-                  <strong data-testid={`tracker-list-row-${rid}-role`}>{a.role || '—'}</strong>
-                </td>
-                <td style={td} data-testid={`tracker-list-row-${rid}-company`}>
-                  <span class="row" style={{ gap: 8 }}>
-                    <CompanyLogo company={a.company} sourceUrl={a.sourceUrl} size={20} />
-                    <span>{a.company}</span>
+                  <span class="row" style={{ gap: 10 }}>
+                    <CompanyLogo company={a.company} sourceUrl={a.sourceUrl} size={28} />
+                    <span class="col" style={{ gap: 2 }}>
+                      <strong data-testid={`tracker-list-row-${rid}-role`}>{a.role || '—'}</strong>
+                      <span class="hint" data-testid={`tracker-list-row-${rid}-company`}>{a.company || '—'}</span>
+                    </span>
                   </span>
                 </td>
                 <td style={td} data-testid={`tracker-list-row-${rid}-stage-cell`}>
@@ -480,9 +477,6 @@ function List({ apps, fit, onOpen }: { apps: Application[]; fit: ReadonlyMap<ID,
                 <td style={td} data-testid={`tracker-list-row-${rid}-fit-cell`}>
                   {score != null ? <FitChip score={score} testId={`tracker-list-row-${rid}-fit`} /> : <span class="hint">—</span>}
                 </td>
-                <td style={td} data-testid={`tracker-list-row-${rid}-due-cell`}>
-                  {a.nextActionAt ? <DueChip at={a.nextActionAt} testId={`tracker-list-row-${rid}-due`} /> : <span class="hint">—</span>}
-                </td>
                 <td style={td} data-testid={`tracker-list-row-${rid}-source-cell`}>
                   {a.sourceUrl.trim() ? (
                     <a
@@ -500,11 +494,11 @@ function List({ apps, fit, onOpen }: { apps: Application[]; fit: ReadonlyMap<ID,
                     <span class="hint">—</span>
                   )}
                 </td>
-                <td style={{ ...td, color: 'var(--text-faint)' }} data-testid={`tracker-list-row-${rid}-added`}>
-                  {new Date(a.createdAt).toLocaleDateString()}
-                </td>
-                <td style={{ ...td, color: 'var(--text-faint)' }} data-testid={`tracker-list-row-${rid}-updated`}>
-                  {new Date(a.updatedAt).toLocaleDateString()}
+                <td style={{ ...td, color: 'var(--text-faint)' }} data-testid={`tracker-list-row-${rid}-dates-cell`}>
+                  <span class="col" style={{ gap: 2 }}>
+                    <span data-testid={`tracker-list-row-${rid}-added`}>Added {new Date(a.createdAt).toLocaleDateString()}</span>
+                    <span data-testid={`tracker-list-row-${rid}-updated`}>Updated {new Date(a.updatedAt).toLocaleDateString()}</span>
+                  </span>
                 </td>
               </tr>
             );
@@ -515,8 +509,8 @@ function List({ apps, fit, onOpen }: { apps: Application[]; fit: ReadonlyMap<ID,
   );
 }
 
-const th = { padding: '10px 14px', fontWeight: 600, fontSize: 'var(--fs-xs)' };
-const td = { padding: '10px 14px' };
+const th = { padding: '10px 14px', fontWeight: 600, fontSize: 'var(--fs-xs)', whiteSpace: 'nowrap' };
+const td = { padding: '10px 14px', whiteSpace: 'nowrap' };
 
 function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: ID) => void }) {
   const toast = useToast();

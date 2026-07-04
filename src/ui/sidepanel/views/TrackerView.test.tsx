@@ -126,7 +126,7 @@ describe('TrackerView logo + added date', () => {
     expect(card?.querySelector('[data-testid="company-logo-monogram"]')?.textContent).toBe('G');
   });
 
-  it('renders a logo and an Added-date column in the list view', async () => {
+  it('renders a logo and a merged Dates column in the list view', async () => {
     const id = await applicationRepo.create(
       newApplication({ company: 'Initech', role: 'Backend', sourceUrl: 'https://initech.com/careers', stage: 'saved' }),
     );
@@ -136,10 +136,13 @@ describe('TrackerView logo + added date', () => {
     mount();
 
     expect(await waitFor(() => host.querySelector('[data-testid="tracker-list"]') != null)).toBe(true);
-    expect(Array.from(host.querySelectorAll('th')).some((th) => th.textContent === 'Added')).toBe(true);
+    expect(Array.from(host.querySelectorAll('th')).some((th) => th.textContent === 'Dates')).toBe(true);
     const row = host.querySelector(`[data-testid="tracker-list-row-${id}"]`);
     expect(row?.querySelector('[data-testid="company-logo-img"]')).not.toBeNull();
-    expect(host.querySelector(`[data-testid="tracker-list-row-${id}-added"]`)?.textContent?.trim()).not.toBe('');
+    // Role and company share one cell; both dates share another.
+    expect(host.querySelector(`[data-testid="tracker-list-row-${id}-role-cell"]`)?.textContent).toContain('Initech');
+    expect(host.querySelector(`[data-testid="tracker-list-row-${id}-added"]`)?.textContent).toContain('Added');
+    expect(host.querySelector(`[data-testid="tracker-list-row-${id}-updated"]`)?.textContent).toContain('Updated');
   });
 });
 
@@ -188,7 +191,7 @@ describe('TrackerView fit chips', () => {
     expect(q(`[data-testid="tracker-app-card-${id}-fit"]`).textContent).toBe('72');
   });
 
-  it('shows Fit and Due columns in the list view', async () => {
+  it('shows the Fit column in the list view and has no Due column', async () => {
     const scored = await applicationRepo.create(newApplication({ role: 'Scored', nextActionAt: new Date(Date.now() - DAY).toISOString() }));
     const blank = await applicationRepo.create(newApplication({ role: 'Blank', updatedAt: new Date(Date.now() - 1_000).toISOString() }));
     await compatibilityRepo.upsert(report(scored, 81));
@@ -198,11 +201,10 @@ describe('TrackerView fit chips', () => {
     expect(await waitFor(() => host.querySelector(`[data-testid="tracker-list-row-${scored}-fit"]`) != null)).toBe(true);
     const heads = Array.from(host.querySelectorAll('th')).map((th) => th.textContent);
     expect(heads).toContain('Fit');
-    expect(heads).toContain('Due');
+    expect(heads).not.toContain('Due');
     expect(q(`[data-testid="tracker-list-row-${scored}-fit"]`).textContent).toBe('81');
-    expect(q(`[data-testid="tracker-list-row-${scored}-due"]`).getAttribute('data-due')).toBe('overdue');
     expect(q(`[data-testid="tracker-list-row-${blank}-fit-cell"]`).textContent).toBe('—');
-    expect(q(`[data-testid="tracker-list-row-${blank}-due-cell"]`).textContent).toBe('—');
+    expect(host.querySelector(`[data-testid="tracker-list-row-${scored}-due-cell"]`)).toBeNull();
   });
 });
 
